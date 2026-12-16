@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poster: measured vs pass/fail checker feedback</title>
+<!--
+  A2 poster (420 x 594 mm). Build the PDF:  bash poster/build.sh  ->  poster/poster.pdf
+  Numbers come from results/heldout_table*.md and results/ablation_heldout*.txt.
+-->
+<style>
+  @page { size: 420mm 594mm; margin: 0; }
+  :root {
+    --purple: #7030a0; --gray: #d4d4d4; --footgray: #7f7f7f;
+    --hdr-fill: #f3e8aa; --hdr-text: #e67a0f; --border: #e6a40f;
+    --text: #191919; --text2: #555555;
+    --measured: #257de0; --binary: #f47230; --bon: #00b894;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 420mm; height: 594mm; position: relative; overflow: hidden;
+    font-family: "Lato", "Liberation Sans", Arial, sans-serif; color: var(--text);
+    font-size: 23px; line-height: 1.33; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* ---------- header (as in the template) ---------- */
+  .logo { position: absolute; left: 5mm; top: 2.5mm; width: 84mm; }
+  .topbar {
+    position: absolute; left: 92mm; right: 0; top: 2.5mm; height: 9mm; background: var(--purple);
+    color: #fff; font: italic bold 25px "Liberation Sans", Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .titleblock { position: absolute; left: 0; right: 0; top: 16mm; text-align: center; }
+  .titleblock h1 { font: bold 46px/1.13 "Liberation Sans", Arial, sans-serif; margin: 0 20mm; }
+  .titleblock .q { font: italic bold 27px/1.25 "Liberation Sans", Arial, sans-serif; color: #333; margin: 2.5mm 10mm 0; }
+  .titleblock .who { font: 23px/1.4 "Liberation Sans", Arial, sans-serif; margin-top: 2mm; }
+  .divider { position: absolute; top: 66mm; left: 0; right: 0; height: 1.4mm; background: var(--gray); }
+  .divider::after { content: ""; position: absolute; right: 0; top: 0; width: 95mm; height: 100%; background: var(--purple); }
+
+  /* ---------- layout ---------- */
+  .page { position: absolute; top: 70mm; left: 6mm; right: 6mm; bottom: 13mm; display: flex; gap: 6mm; }
+  .band { display: flex; gap: 6mm; }
+  .band > .sec:first-child { flex: 0 0 50%; }
+  .band > .sec:last-child { flex: 1 1 auto; }
+  .cols { flex: 1 1 auto; display: flex; gap: 6mm; min-height: 0; }
+  .col { flex: 1 1 0; display: flex; flex-direction: column; gap: 3mm; min-width: 0; }
+  .sec { display: flex; flex-direction: column; }
+  .sec > .box { flex: 1 1 auto; }
+
+  .sec-h {
+    background: var(--hdr-fill); color: var(--hdr-text); text-align: center;
+    font: bold 30px "Liberation Sans", Arial, sans-serif; padding: 1.2mm 0; margin: 0 0 1.6mm;
+  }
+  .box { border: 0.6mm solid var(--border); padding: 3.5mm 5mm 4mm; }
+  .box > :first-child { margin-top: 0; }
+  .box > :last-child { margin-bottom: 0; }
+  .grow { flex: 1 1 auto; }
+
+  p { margin: 0 0 3mm; }
+  ul { margin: 0 0 3mm; padding-left: 7mm; }
+  li { margin: 0 0 1.8mm; }
+  h3 { font: bold 26px "Liberation Sans", Arial, sans-serif; margin: 3mm 0 1.6mm; color: var(--purple); }
+  img { display: block; width: 100%; }
+  .cap { font-size: 19px; color: var(--text2); margin: 1.5mm 0 3mm; line-height: 1.3; }
+  .m { color: var(--measured); font-weight: bold; }
+  .b { color: #c2531c; font-weight: bold; }   /* darker step of the orange, for text contrast */
+  .bon { color: #00866b; font-weight: bold; } /* darker step of the aqua, for text contrast */
+
+  .rq { border-left: 1.6mm solid var(--purple); background: #f6f0fb; padding: 2.5mm 4mm; margin: 0 0 3mm; }
+
+
+  /* design-loop diagram (architecture, guide §3.5) */
+  .loop { display: grid; grid-template-columns: 1fr auto 1.15fr auto 1fr auto 1.25fr; align-items: stretch; margin: 3mm 0 0; }
+  .loop .n { border: 0.45mm solid #8a8a8a; border-radius: 1.5mm; padding: 1.8mm 2mm; text-align: center; font-size: 20px; line-height: 1.22; display: flex; flex-direction: column; justify-content: center; }
+  .loop .n b { font: bold 21px "Liberation Sans", Arial, sans-serif; }
+  .loop .a { align-self: center; font-size: 24px; color: #666; padding: 0 1.2mm; }
+  .loop .ret { grid-column: 3 / 8; height: 6mm; margin: 0 9% 0 12%; border: 0.45mm dashed #8a8a8a; border-top: 0; position: relative; }
+  .loop .ret::before { content: "▲"; position: absolute; left: -2.15mm; top: -2.4mm; font-size: 13px; color: #8a8a8a; }
+  .loop .retl { grid-column: 3 / 8; text-align: center; font-size: 19px; color: var(--text2); margin-top: 0.6mm; }
+  /* feedback comparison */
+  .fb { display: flex; gap: 3mm; margin: 1.5mm 0 2mm; }
+  .fb > div { flex: 1; border-radius: 1.5mm; padding: 2mm 2.8mm; line-height: 1.28; }
+  .fb .bin { flex: 0 0 29%; border: 0.5mm solid var(--binary); background: #fff6f1; }
+  .fb .mea { border: 0.5mm solid var(--measured); background: #f1f7fe; }
+  .fb .lbl { font: bold 19px "Liberation Sans", Arial, sans-serif; margin-bottom: 1.2mm; }
+  .fb code { font-family: "DejaVu Sans Mono", monospace; font-size: 17px; white-space: pre-wrap; display: block; }
+  .sec table td:first-child { white-space: nowrap; padding-right: 3mm; }
+  .geo { background: #cfe3fb; box-shadow: 0 0 0 0.6mm #cfe3fb; border-radius: 0.5mm; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 21px; margin: 1mm 0 2.5mm; }
+  th, td { padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  thead th { border-top: 0.5mm solid #333; border-bottom: 0.3mm solid #333; font-family: "Liberation Sans", Arial, sans-serif; }
+  tbody tr:last-child td { border-bottom: 0.5mm solid #333; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .swatch { display: inline-block; width: 4mm; height: 4mm; border-radius: 0.8mm; vertical-align: -0.5mm; margin-right: 1.5mm; }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; margin: 0 0 2.5mm; }
+  .stat { border: 0.3mm solid #ddd; border-radius: 1.5mm; padding: 2.5mm 3.5mm; font-size: 22px; line-height: 1.3; }
+  .stat .big { font: bold 38px "Liberation Sans", Arial, sans-serif; color: var(--text); display: block; }
+
+  .refs { font-size: 17px; color: var(--text2); line-height: 1.3; margin-top: 2.5mm; }
+  .placeholder { background: #fff3b0; outline: 0.4mm dashed #c9a400; padding: 0 1.5mm; }
+
+  /* ---------- footer (as in the template) ---------- */
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 9mm; display: flex; }
+  .foot .l { flex: 0 0 37%; background: var(--footgray); }
+  .foot .r { flex: 1; background: var(--purple); color: #fff; display: flex; align-items: center; justify-content: center;
+             font: bold 26px "Liberation Sans", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<img class="logo" src="cuhksz_logo.png" alt="The Chinese University of Hong Kong, Shenzhen">
+<div class="topbar">CSC 5051&nbsp; Natural Language Processing</div>
+
+<div class="titleblock">
+  <h1>Measured vs. Pass/Fail Checker Feedback<br>for LLM Linkage Design at a Matched Budget</h1>
+  <div class="q">Is &ldquo;failed&rdquo; enough feedback for an LLM designer?</div>
+  <div class="who">
+    <b>Author:</b> Maria Beatriz Campos Gaiger Silveira &nbsp;·&nbsp;
+    <b>Student ID:</b> 426040004 &nbsp;·&nbsp;
+    <b>Email:</b> 426040004@link.cuhk.edu.cn
+  </div>
+</div>
+<div class="divider"></div>
+
+<div class="page">
+  <!-- ======================= LEFT: Introduction, Motivation ======================= -->
+  <div class="col">
+    <div class="sec">
+      <h2 class="sec-h">Introduction</h2>
+      <div class="box">
+        <p>Large language models are increasingly used as <b>design agents</b>: the model proposes a design, a simulator or checker tests it, and the model revises [1, 2]. Whoever builds such a loop must decide <b>what the checker reports back</b>.</p>
+        <div class="loop" style="margin:0 0 3mm">
+          <div class="n"><b>Brief</b>6&ndash;10 target points</div><div class="a">&rarr;</div>
+          <div class="n"><b>LLM</b>proposes 8 numbers (JSON)</div><div class="a">&rarr;</div>
+          <div class="n"><b>Checker</b>simulates, tests the rules</div><div class="a">&rarr;</div>
+          <div class="n"><b>Feedback</b>differs by condition</div>
+          <div class="ret"></div>
+          <div class="retl">revise and resubmit: 20 checker calls per brief</div>
+        </div>
+        <p>We study this on <b>four-bar linkage design</b>: four bars pinned in a loop, where turning the crank makes a pen point trace a closed curve. Each brief gives 6&ndash;10 target points; the LLM returns 8 numbers, and an exact kinematic checker scores the design.</p>
+        <img src="poster_task.png" style="width:72%;margin:0 auto" alt="A four-bar linkage with crank a, coupler b, rocker c and ground d, the pen offset u and v, the transmission angle mu, and the blue pen path passing through black target points, with the largest gap marked as the error.">
+        <p class="cap">A solved design (test brief heldout-017). <b>Solved</b> = the crank turns fully, the linkage never jams (&mu; stays within 40&ndash;140&deg;), it fits a 300&nbsp;mm box, and the mean error is &lt;&nbsp;5% of the target size.</p>
+        <div class="rq"><b>Research question.</b> At a matched budget of 20 checker calls, does an LLM revise a linkage design more successfully when it sees <span class="m">measured errors</span> than when it only sees &ldquo;<span class="b">failed</span>&rdquo;, and which part of the measurement does the work?</div>
+        <p style="margin:0"><b>Baselines.</b> The same loop with <span class="b">pass/fail</span> feedback, and <span class="bon">best-of-20</span>: 20 independent designs, no feedback.</p>
+      </div>
+    </div>
+
+    <div class="sec grow">
+      <h2 class="sec-h">Motivation</h2>
+      <div class="box">
+        <p><b>Why it matters.</b> Measured feedback must be built for each task; &ldquo;failed&rdquo; comes free with any checker. If &ldquo;failed&rdquo; is enough, builders can skip that work; if not, a pass/fail loop wastes its budget.</p>
+        <p><b>Why it might not be enough.</b> Linkage errors are continuous: a design 8% off is nearly right, but &ldquo;FAILED&rdquo; reads the same as at 30%. An example from our test runs (same brief, same first design):</p>
+        <img src="poster_case_A.png" style="width:84%;margin:0 auto" alt="Error per attempt for both loops on heldout-017 seed 2. Both reach about 8% at attempt 3; measured then goes below 5% and stays; pass/fail jumps back to 32% and wanders.">
+        <p class="cap">Test brief heldout-017, seed 2 (DeepSeek).</p>
+        <ul style="margin:0">
+          <li><span class="m">Measured</span> is told it is 7.7% off and that the targets are 1.3&times; wider than its curve; it keeps the design and makes small fixes: <b>solved at attempt 7</b>.</li>
+          <li><span class="b">Pass/fail</span> hears only &ldquo;FAILED&rdquo;, jumps away and <b>never gets below 18% again</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= RIGHT: Methodology, Results ======================= -->
+  <div class="col">
+    <div class="sec">
+      <h2 class="sec-h">Methodology</h2>
+      <div class="box">
+        <h3>The one change: what the checker says back</h3>
+        <div class="fb">
+          <div class="bin"><div class="lbl b">Pass/fail feedback</div><code>Result: FAILED.</code></div>
+          <div class="mea"><div class="lbl m">Measured feedback (real, abridged)</div><code>Result: FAILED.
+- path error: mean 6.0 mm = 7.7% of target size (need &lt; 5%); &hellip;
+<span class="geo">- &hellip; size: &hellip; (targets/curve: 1.30 in width, 1.02 in height)</span></code></div>
+        </div>
+        <table>
+          <thead><tr><th>condition</th><th>feedback after each design</th></tr></thead>
+          <tbody>
+            <tr><td><span class="swatch" style="background:var(--measured)"></span><b>measured</b></td><td>measured feedback (all lines)</td></tr>
+            <tr><td><span class="swatch" style="background:#7fb0ec"></span><b>no geometry</b> <i>(ablation)</i></td><td>measured, minus the <span class="geo">geometry lines</span> (where the curve lies vs the targets)</td></tr>
+            <tr><td><span class="swatch" style="background:#c2d9f6"></span><b>score only</b> <i>(ablation)</i></td><td>PASSED / FAILED + the error %</td></tr>
+            <tr><td><span class="swatch" style="background:var(--binary)"></span><b>pass/fail</b></td><td>PASSED / FAILED only</td></tr>
+            <tr><td><span class="swatch" style="background:var(--bon)"></span><b>best-of-20</b></td><td>nothing: 20 independent designs</td></tr>
+          </tbody>
+        </table>
+        <p class="cap" style="margin-bottom:0"><b>Every loop sees its last 5 designs with their feedback; only the feedback differs.</b> 20 checker calls per brief. Prompts frozen on 20 development briefs before any test run; 40 unseen test briefs &times; 3 seeds; DeepSeek-V4.1-flash, replicated with Qwen4-35B-A3B (another lab); temperature 0.7, thinking off.</p>
+      </div>
+    </div>
+
+    <div class="sec grow">
+      <h2 class="sec-h">Results</h2>
+      <div class="box">
+        <img src="poster_main_result.png" alt="Bar chart. DeepSeek: measured 25%, no geometry 8.3%, score only 11.7%, pass/fail 2.5%, best-of-20 8.3%. Qwen: measured 13.3%, no geometry 0.8%, score only 0%, pass/fail 0%, best-of-20 0%.">
+        <p class="cap">Share of the 40 unseen test briefs solved (mean of 3 seeds; bars: 95% bootstrap CI). Light blue: ablations, added after the main results. Not shown, all 0% at 20 calls: one-shot (DeepSeek), random sweep, PSO. PSO needs ~175 calls to match measured&rsquo;s 25% (54% at 2,000).</p>
+        <div class="stats" style="margin-bottom:1.5mm">
+          <div class="stat"><span class="big">+22.5 pts</span><span class="m">measured</span> vs <span class="b">pass/fail</span> (DeepSeek), p &lt; 0.001; closer on <b>40 / 40</b> briefs.</div>
+          <div class="stat"><span class="big">+16.7 pts</span><span class="m">measured</span> vs <b>no geometry</b> (DeepSeek), p = 0.002; closer on <b>36 / 40</b> (Qwen: 35 / 40).</div>
+        </div>
+        <p class="cap">p: paired Wilcoxon test over briefs. &ldquo;Closer&rdquo; = lower error of the best rule-following design on that brief.</p>
+        <ul>
+          <li><b>Revising on &ldquo;failed&rdquo; adds nothing:</b> the <span class="b">pass/fail</span> loop is no better than <span class="bon">best-of-20</span>&rsquo;s independent designs (both models).</li>
+          <li><b>The geometry lines do the work:</b> without them, <span class="m">measured</span> falls to best-of-20 level (both models); the error % alone beats pass/fail with DeepSeek only.</li>
+          <li><b>Robust:</b> <span class="m">measured</span> leads with both models, whatever error cut-off counts as solved (3&ndash;20%).</li>
+          <li><b>Where measured fails</b> (90 of 120 runs, DeepSeek): it gets close, then stalls; in half of them its best design was 5&ndash;10% off.</li>
+        </ul>
+        <p><b>Limitation.</b> One task with 40 synthetic briefs, two inexpensive non-thinking models and one budget; the ablations were added after the main results.</p>
+        <p style="margin:0"><b>Conclusion.</b> &ldquo;Failed&rdquo; is not enough: an LLM designer improves when the checker tells it <b>where its design misses</b>, tripling best-of-20&rsquo;s solve rate at the same budget (DeepSeek).</p>
+        <div class="refs">
+          [1] Gandarela et al., MSynth, arXiv:2505.17607 &middot; [2] Berger et al., Physics-in-the-Loop, IJCAI-26 &middot; [3] pylinkage 1.3.0 (checker verified against it). Code, traces and checker: <span class="placeholder">[GitHub link / QR]</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot"><div class="l"></div><div class="r">NLP Course of CUHK-SZ</div></div>
+</body>
+</html>

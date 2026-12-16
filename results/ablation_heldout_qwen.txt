@@ -1,0 +1,18 @@
+# Ablation table, Qwen4-35B-A3B: 40 test briefs x 3 seeds (python scripts/ablation_table.py --tag qwen)
+# score-only / no-geometry: Featherless bf16 (Dec 15); best-of-20 / pass-fail / measured: DeepInfra bf16 (Dec 12)
+# score-only seed 1: heldout-012/013/014 rerun after the provider returned truncated answers
+budget audit: OK
+condition    runs  solved@5% [CI]        @10%  @15%  @20%  median best err  easy  hard  breaks  unreadable  tokens/run
+best-of-20    120    0.0% [ 0.0, 0.0]    9%   29%   59%          18.1%    0%    0%     38%        0.1%        27k
+pass/fail     120    0.0% [ 0.0, 0.0]    5%   18%   50%          20.2%    0%    0%     42%        0.1%        31k
+score-only    120    0.0% [ 0.0, 0.0]    6%   16%   45%          22.4%    0%    0%     55%        0.0%        34k
+no-geometry   120    0.8% [ 0.0, 2.5]    8%   28%   52%          20.2%    2%    0%     35%        0.0%        47k
+measured      120   13.3% [ 7.5,19.2]   38%   53%   77%          14.2%   18%    8%     39%        0.1%        61k
+
+score-only   vs pass/fail    solve diff  +0.0 pts [+0.0,+0.0] p=1 | closer 19/40 (other closer 21) p=0.22
+score-only   vs best-of-20   solve diff  +0.0 pts [+0.0,+0.0] p=1 | closer 13/40 (other closer 27) p=0.014
+no-geometry  vs pass/fail    solve diff  +0.8 pts [+0.0,+2.5] p=0.317 | closer 24/40 (other closer 16) p=0.22
+no-geometry  vs best-of-20   solve diff  +0.8 pts [+0.0,+2.5] p=0.317 | closer 19/40 (other closer 21) p=0.46
+no-geometry  vs score-only   solve diff  +0.8 pts [+0.0,+2.5] p=0.317 | closer 24/40 (other closer 16) p=0.014
+measured     vs no-geometry  solve diff +12.5 pts [+6.7,+19.2] p=0.00112 | closer 35/40 (other closer 5) p=1.6e-07
+measured     vs score-only   solve diff +13.3 pts [+7.5,+19.2] p=0.000375 | closer 33/40 (other closer 7) p=6.5e-07

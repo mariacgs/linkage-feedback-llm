@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# private: notes and logs, course materials, old poster drafts
+docs/
+NLP-Final-Project-Guide-2026.pdf
+Poster_LLM.pdf
+poster/old/
+# large run data: shipped as a release archive (see README)
+traces/
+cache/
+
+# release archive (uploaded to GitHub Releases, not committed)
+release/
