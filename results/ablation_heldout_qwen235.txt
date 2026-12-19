@@ -1,0 +1,17 @@
+# Ablation table, Qwen3-235B-A22B-Instruct-2507: 40 test briefs x 3 seeds (python scripts/ablation_table.py --tag qwen235)
+# all five conditions: DeepInfra fp8 via OpenRouter (Dec 18)
+budget audit: OK
+condition    runs  solved@5% [CI]        @10%  @15%  @20%  median best err  easy  hard  breaks  unreadable  tokens/run
+best-of-20    120    0.0% [ 0.0, 0.0]    1%    8%   21%          44.1%    0%    0%     18%        0.0%        17k
+pass/fail     120    0.0% [ 0.0, 0.0]    0%    6%   16%          58.3%    0%    0%     38%        0.9%        26k
+score-only    120    0.8% [ 0.0, 2.5]    2%    8%   19%          49.9%    2%    0%     49%        0.4%        26k
+no-geometry   120    1.7% [ 0.0, 5.0]    7%   16%   33%          34.5%    0%    3%     26%        1.1%        39k
+measured      120    5.8% [ 2.5,10.0]   16%   50%   74%          15.9%    7%    5%     34%        1.5%        57k
+
+score-only   vs pass/fail    solve diff  +0.8 pts [+0.0,+2.5] p=0.317 | closer 27/40 (other closer 12) p=0.0077
+score-only   vs best-of-20   solve diff  +0.8 pts [+0.0,+2.5] p=0.317 | closer 14/40 (other closer 25) p=0.34
+no-geometry  vs pass/fail    solve diff  +1.7 pts [+0.0,+5.0] p=0.317 | closer 35/40 (other closer 5) p=5.8e-09
+no-geometry  vs best-of-20   solve diff  +1.7 pts [+0.0,+5.0] p=0.317 | closer 32/40 (other closer 8) p=4.2e-06
+no-geometry  vs score-only   solve diff  +0.8 pts [-2.5,+5.0] p=0.655 | closer 34/40 (other closer 6) p=9.6e-06
+measured     vs no-geometry  solve diff  +4.2 pts [-0.8,+9.2] p=0.132 | closer 36/40 (other closer 4) p=3.1e-10
+measured     vs score-only   solve diff  +5.0 pts [+0.8,+9.2] p=0.0339 | closer 39/40 (other closer 1) p=5.5e-12

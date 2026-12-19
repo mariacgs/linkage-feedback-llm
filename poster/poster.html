@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Poster: measured vs pass/fail checker feedback</title>
 <!--
-  A2 poster (420 x 594 mm). Build the PDF:  bash poster/build.sh  ->  poster/poster.pdf
+  A2 poster (420 x 594 mm). Build the PDF:  bash poster/build.sh  ->  poster/Group91.pdf
   Numbers come from results/heldout_table*.md and results/ablation_heldout*.txt.
 -->
 <style>
@@ -99,7 +99,9 @@
   .stat { border: 0.3mm solid #ddd; border-radius: 1.5mm; padding: 2.5mm 3.5mm; font-size: 22px; line-height: 1.3; }
   .stat .big { font: bold 38px "Liberation Sans", Arial, sans-serif; color: var(--text); display: block; }
 
-  .refs { font-size: 17px; color: var(--text2); line-height: 1.3; margin-top: 2.5mm; }
+  .refs { font-size: 17px; color: var(--text2); line-height: 1.3; margin-top: 2.5mm; display: flex; gap: 4mm; align-items: center; }
+  .refs img { width: 19mm; height: 19mm; flex: none; }
+  .refs .repo { color: var(--text); font-weight: bold; }
   .placeholder { background: #fff3b0; outline: 0.4mm dashed #c9a400; padding: 0 1.5mm; }
 
   /* ---------- footer (as in the template) ---------- */
@@ -208,7 +210,8 @@
         <p><b>Limitation.</b> One task with 40 synthetic briefs, two inexpensive non-thinking models and one budget; the ablations were added after the main results.</p>
         <p style="margin:0"><b>Conclusion.</b> &ldquo;Failed&rdquo; is not enough: an LLM designer improves when the checker tells it <b>where its design misses</b>, tripling best-of-20&rsquo;s solve rate at the same budget (DeepSeek).</p>
         <div class="refs">
-          [1] Gandarela et al., MSynth, arXiv:2505.17607 &middot; [2] Berger et al., Physics-in-the-Loop, IJCAI-26 &middot; [3] pylinkage 1.3.0 (checker verified against it). Code, traces and checker: <span class="placeholder">[GitHub link / QR]</span>
+          <div>[1] Gandarela et al., MSynth, arXiv:2505.17607 &middot; [2] Berger et al., Physics-in-the-Loop, IJCAI-26 &middot; [3] pylinkage 1.3.0 (checker verified against it). Code, traces and replays: <span class="repo">github.com/mariacgs/linkage-feedback-llm</span></div>
+          <img src="qr_repo.svg" alt="QR code linking to github.com/mariacgs/linkage-feedback-llm">
         </div>
       </div>
     </div>
