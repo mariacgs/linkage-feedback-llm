@@ -7,6 +7,10 @@ __pycache__/
 # private: notes and logs, course materials, old poster drafts
 docs/
 NLP-Final-Project-Guide-2026.pdf
+NLP_Final_Project_Template.pdf
+Writing Tips, Poster & Paper Samples _ CSC5051_CSC6052_MDS5110 NLP, Fall 2026.html
+Writing Tips, Poster & Paper Samples _ CSC5051_CSC6052_MDS5110 NLP, Fall 2026_files/
+NLP-Final-Project-Guide-2026-LaTeX/
 Poster_LLM.pdf
 poster/old/
 # large run data: shipped as a release archive (see README)
@@ -15,3 +19,4 @@ cache/
 
 # release archive (uploaded to GitHub Releases, not committed)
 release/
+report/
